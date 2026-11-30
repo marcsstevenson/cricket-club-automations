@@ -50,6 +50,9 @@ export interface RefreshResult {
 
 export type ListStatus = 'reported' | 'not_played' | 'missing' | 'upcoming';
 
+/** Our team's result, from the reported scores: more runs wins, equal runs is a tie. */
+export type GameResult = 'won' | 'lost' | 'tied';
+
 export interface GameRow {
   gameId: string;
   teamSlug: string;
@@ -65,6 +68,8 @@ export interface GameRow {
   notPlayedReason: NotPlayedReason | null;
   notPlayedOther: string;
   score: string | null;
+  /** Null when the game wasn't played or has no scores yet. */
+  result: GameResult | null;
   potd: string | null;
   mascot: string | null;
   milestoneCount: number;

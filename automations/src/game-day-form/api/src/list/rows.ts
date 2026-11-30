@@ -1,4 +1,4 @@
-import type { GameRow, ListStatus } from '../../../shared/src/api';
+import type { GameResult, GameRow, ListStatus } from '../../../shared/src/api';
 import { formatGameDate } from '../../../shared/src/dates';
 import { otherLabel } from '../../../shared/src/labels';
 import type { FixtureGame } from '../playhq/fixture';
@@ -17,6 +17,12 @@ export function person(key: string | null, namedId: string | null, r: StoredRepo
     return { label: n ? otherLabel(n.fullName) : 'Unknown player', id: namedId, isOther: true, fullName: n?.fullName ?? '' };
   }
   return { label: '', id: '', isOther: false, fullName: '' };
+}
+
+/** Won, lost or tied on runs; null when either side has no runs (not played, or no scores yet). */
+export function gameResult(teamRuns: number | null | undefined, oppRuns: number | null | undefined): GameResult | null {
+  if (teamRuns == null || oppRuns == null) return null;
+  return teamRuns > oppRuns ? 'won' : teamRuns < oppRuns ? 'lost' : 'tied';
 }
 
 const PREVIEW = 120;
@@ -53,6 +59,7 @@ function makeRow(team: Team, g: FixtureGame, r: StoredReport | null, today: stri
     notPlayedReason: r?.notPlayedReason ?? null,
     notPlayedOther: r?.notPlayedOther ?? '',
     score: r && r.teamRuns !== null ? `${r.teamRuns}/${r.teamWkts} v ${r.oppRuns}/${r.oppWkts}` : null,
+    result: r ? gameResult(r.teamRuns, r.oppRuns) : null,
     potd: r ? person(r.potdKey, r.potdNamedId, r, team, labels).label || null : null,
     mascot: r ? person(r.mascotKey, r.mascotNamedId, r, team, labels).label || null : null,
     milestoneCount: r?.milestones.length ?? 0,

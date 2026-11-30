@@ -2,7 +2,7 @@ import type { Hono } from 'hono';
 import type { GameRow, GamesList } from '../../../shared/src/api';
 import { nzDate } from '../../../shared/src/dates';
 import { squadLabels } from '../../../shared/src/labels';
-import { MILESTONE_TEXT, REASON_TEXT, SCORING_TEXT, STATUS_TEXT } from '../../../shared/src/text';
+import { MILESTONE_TEXT, REASON_TEXT, RESULT_TEXT, SCORING_TEXT, STATUS_TEXT } from '../../../shared/src/text';
 import { toCsv, type Cell } from '../csv';
 import type { AppEnv } from '../env';
 import { applyFilters, buildRows, person, type Row } from '../list/rows';
@@ -43,7 +43,7 @@ const yn = (b: boolean) => (b ? 'Y' : 'N');
 export function gamesCsv(rows: Row[], origin: string, admin: boolean): string {
   const header = [
     'Date', 'Team', 'Round', 'Opposition', 'Venue', 'Status', 'PlayHQ scoring', 'Issues', 'Not played reason',
-    'Team runs', 'Team wickets', 'Opposition runs', 'Opposition wickets', 'Score source',
+    'Team runs', 'Team wickets', 'Opposition runs', 'Opposition wickets', 'Score source', 'Result',
     'Player of the day', 'Player of the day ID', 'Player of the day is Other', ...(admin ? ['Player of the day full name'] : []),
     'Mascot of the day', 'Mascot ID', 'Mascot is Other', ...(admin ? ['Mascot full name'] : []),
     'Highlights', 'Photo links', 'Last updated', 'Last updated by',
@@ -58,6 +58,7 @@ export function gamesCsv(rows: Row[], origin: string, admin: boolean): string {
       row.date, row.teamName, row.round, row.opposition, row.venue, STATUS_TEXT[row.status],
       r ? SCORING_TEXT[r.scoring] : '', r?.issues ?? '', reason,
       r?.teamRuns, r?.teamWkts, r?.oppRuns, r?.oppWkts, r?.scoreSource === 'playhq' ? 'PlayHQ' : r?.scoreSource ? 'Entered' : '',
+      row.result ? RESULT_TEXT[row.result] : '',
       row.potd, potd?.id, potd ? yn(potd.isOther) : '', ...(admin ? [potd?.fullName] : []),
       row.mascot, mascot?.id, mascot ? yn(mascot.isOther) : '', ...(admin ? [mascot?.fullName] : []),
       r?.highlights ?? '', (r?.photoIds ?? []).map((id) => `${origin}/api/photos/${id}`).join(' '), r?.updatedAt, r?.updatedBy,
@@ -98,7 +99,7 @@ export function registerList(app: Hono<AppEnv>) {
     const body: GamesList = { today: nzDate(c.get('deps').now()), rows: rows.map((row): GameRow => ({
         gameId: row.gameId, teamSlug: row.teamSlug, teamName: row.teamName, date: row.date, dateLabel: row.dateLabel,
         round: row.round, opposition: row.opposition, venue: row.venue, status: row.status, scoring: row.scoring,
-        issues: row.issues, notPlayedReason: row.notPlayedReason, notPlayedOther: row.notPlayedOther, score: row.score,
+        issues: row.issues, notPlayedReason: row.notPlayedReason, notPlayedOther: row.notPlayedOther, score: row.score, result: row.result,
         potd: row.potd, mascot: row.mascot, milestoneCount: row.milestoneCount, uncheckedCount: row.uncheckedCount,
         highlights: row.highlights, photoCount: row.photoCount,
       })),

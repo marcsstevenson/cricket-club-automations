@@ -2,6 +2,7 @@ import { createExecutionContext, env, waitOnExecutionContext } from 'cloudflare:
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { GamesList } from '../../shared/src/api';
 import { createApp } from '../src/app';
+import { gameResult } from '../src/list/rows';
 import { form, pumasRoutes, put } from './builders';
 import { call, seedSquad, testDeps } from './helpers';
 import { summary } from './fixtures/playhq';
@@ -30,8 +31,17 @@ describe('GET /api/games', () => {
       ['g2', 'missing'],
       ['g1', 'reported'],
     ]);
-    expect(body.rows[2]).toMatchObject({ potd: 'Alex T.', mascot: 'Chris P.', score: '100/5 v 90/7', milestoneCount: 1, issues: 'Tablet died' });
+    expect(body.rows[2]).toMatchObject({ potd: 'Alex T.', mascot: 'Chris P.', score: '100/5 v 90/7', result: 'won', milestoneCount: 1, issues: 'Tablet died' });
     expect(JSON.stringify(body)).not.toMatch(/Turner|Pratt/);
+    expect(body.rows[0].result).toBeNull();
+    expect(body.rows[1].result).toBeNull();
+  });
+
+  it('puts the result in the games export', async () => {
+    const app = await seeded();
+    const [header, row] = (await (await call(app, '/api/export/games.csv?status=reported')).text()).trim().split('\n');
+    const cols = header.split(',');
+    expect(row.split(',')[cols.indexOf('Result')]).toBe('Won');
   });
 
   it('filters by team, status and follow-up', async () => {
@@ -169,5 +179,15 @@ describe('unchecked milestone flags', () => {
     const csv = await (await call(app, '/api/export/milestones.csv')).text();
     expect(csv).toContain('Type,Runs or wickets,Source,Check');
     expect(csv).toContain('Jordan L.,p004,N,Bowling,3,PlayHQ,Needs check');
+  });
+});
+
+describe('gameResult', () => {
+  it('compares runs and needs both totals', () => {
+    expect(gameResult(100, 90)).toBe('won');
+    expect(gameResult(89, 90)).toBe('lost');
+    expect(gameResult(90, 90)).toBe('tied');
+    expect(gameResult(null, 90)).toBeNull();
+    expect(gameResult(100, null)).toBeNull();
   });
 });
