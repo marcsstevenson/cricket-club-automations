@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { api } from '$lib/api';
   import type { GamesList, ListStatus } from '$shared/api';
-  import { REASON_TEXT, SCORING_TEXT, STATUS_TEXT } from '$shared/text';
+  import { REASON_TEXT, RESULT_TEXT, SCORING_TEXT, STATUS_TEXT } from '$shared/text';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -181,7 +181,10 @@
       <li class="card game-card" class:missing={r.status === 'missing'}>
         <div class="game-head">
           <strong>{r.teamName}</strong>
-          <span class="badge badge-{r.status}">{STATUS_TEXT[r.status]}</span>
+          <span class="badges">
+            {#if r.result}<span class="badge result-{r.result}">{RESULT_TEXT[r.result]}</span>{/if}
+            <span class="badge badge-{r.status}">{STATUS_TEXT[r.status]}</span>
+          </span>
         </div>
         <a href="/{r.teamSlug}?game={r.gameId}">{r.round} v {r.opposition}</a>
         <small class="note">{day ? '' : `${r.dateLabel} · `}{r.venue}</small>
@@ -259,7 +262,10 @@
   .game-card.missing { background: #fbe4e2; border-left: 4px solid var(--pcc-error); }
   .game-card.missing .badge { background: var(--pcc-surface); border-color: var(--pcc-error); }
   .game-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .game-head .badge { flex: none; }
+  .game-head .badges { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  .result-won { background: #1e7b4a; color: #fff; }
+  .result-lost { background: #b3261e; color: #fff; }
+  .result-tied { background: #fff4d6; color: var(--pcc-navy-900); border-color: #c99a00; }
   .highlights { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
   .highlight {
     display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
